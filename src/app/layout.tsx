@@ -8,7 +8,12 @@ import { Forest } from "@/components/scene/forest";
 import "./globals.css";
 
 // The lettering on American national park signs, routed into wood.
-const nationalPark = National_Park({ variable: "--font-national-park", subsets: ["latin"] });
+const nationalPark = National_Park({
+  variable: "--font-national-park",
+  subsets: ["latin"],
+  // Next has no size data for this face to build a fallback from.
+  adjustFontFallback: false,
+});
 // A book face, for the parts you would read aloud.
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
 

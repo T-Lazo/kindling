@@ -51,6 +51,8 @@ export function setFireplace(on: boolean) {
   if (!on) {
     clearTimeout(crackling);
     if (context && fireplace) fireplace.gain.setTargetAtTime(0, context.currentTime, 0.15);
+    // Once it has faded, let the audio engine sleep.
+    crackling = setTimeout(() => void context?.suspend(), 900);
     return;
   }
   context ??= new AudioContext();
