@@ -67,7 +67,7 @@ export type Filters = {
 
 /** Ready-made filters named after how the evening feels. */
 export const MOODS: { id: string; name: string; hint: string; params: Record<string, string> }[] = [
-  { id: "ghost-stories", name: "Ghost stories", hint: "Horror", params: { with_genres: "27" } },
+  { id: "ghost-stories", name: "Ghost stories", hint: "Horror", params: { with_genres: "27", without_genres: "16" } },
   { id: "belly-laughs", name: "Belly laughs", hint: "Comedy", params: { with_genres: "35" } },
   { id: "under-a-blanket", name: "Under a blanket", hint: "Romance", params: { with_genres: "10749" } },
   { id: "edge-of-the-log", name: "Edge of the log", hint: "Thriller", params: { with_genres: "53" } },
