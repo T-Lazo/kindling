@@ -100,8 +100,11 @@ export function Forest() {
           <path d="M1228 652 1108 806M1268 660 1398 806" stroke="#0e1816" strokeWidth="2" />
         </g>
         <path d="M-10 800Q800 770 1610 800V900H-10Z" fill="#101b19" />
-        <Seat x={556} />
-        <Seat x={1044} flip />
+        {/* On a phone the edges of the screen would cut these in half. */}
+        <g className="max-sm:hidden">
+          <Seat x={556} />
+          <Seat x={1044} flip />
+        </g>
         <path d={NEAR} fill="#090f0e" />
       </svg>
       <Moon />
