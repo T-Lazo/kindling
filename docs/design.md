@@ -34,7 +34,7 @@ Depth comes from stepping up a surface, plus a hairline of cream at 10%. Shadows
 | Film page title | 56/58, 40/44 on phones | 500 |
 | Page title | 34/40 | 500 |
 | Section | 24/32 | 500 |
-| Large score | 28/32 | 500 |
+| Large score | 30/32 | 500 |
 | Body | 15/22 | 400 |
 | Story | 16/26 Literata | 400 |
 | Caption | 13/18 | 400 |
