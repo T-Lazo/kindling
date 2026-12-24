@@ -53,13 +53,18 @@ const EXTRAS = "watch/providers,release_dates";
 
 const rawFilm = (id: number) => tmdb<RawFilm>(`/movie/${id}`, { append_to_response: EXTRAS }, HOUR * 24);
 
-/** Folds "with ads" tiers into their service and drops add-on channels, which cost extra. */
+/** Folds price tiers into their service and drops add-on channels, which cost extra. */
 function mergeServices(providers: RawProvider[] = []): Service[] {
   const services = new Map<string, Service>();
   for (const p of providers) {
     if (/ Channel$|Kids$/i.test(p.provider_name.trim())) continue;
     const known = SERVICES.find((s) => s.id === p.provider_id);
-    const base = p.provider_name.replace(/\s+(standard )?with ads$/i, "").replace(/^Amazon Prime/, "Prime").replace(/^Now TV.*/, "NOW").trim();
+    const base = p.provider_name
+      .replace(/\s+(standard )?with ads$/i, "")
+      .replace(/^Amazon Prime/, "Prime")
+      .replace(/^(Paramount|Disney) Plus.*/, "$1+")
+      .replace(/^Now TV.*/, "NOW")
+      .trim();
     const service = known ?? SERVICES.find((s) => base.startsWith(s.name));
     const name = service?.name ?? base;
     if (!services.has(name)) services.set(name, { id: service?.id ?? p.provider_id, name, logo: p.logo_path });
