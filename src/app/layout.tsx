@@ -1,12 +1,49 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Literata, National_Park } from "next/font/google";
+import { Toaster } from "sonner";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { BurnLayer } from "@/components/scene/burn-layer";
+import { Forest } from "@/components/scene/forest";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Kindling" };
+// The lettering on American national park signs, routed into wood.
+const nationalPark = National_Park({ variable: "--font-national-park", subsets: ["latin"] });
+// A book face, for the parts you would read aloud.
+const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: "Kindling: find a film you both want to watch", template: "%s | Kindling" },
+  description: "Swipe through films streaming in Ireland, toss the duds on the campfire and see what you both kept.",
+};
+
+export const viewport: Viewport = { themeColor: "#0c1413" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IE">
-      <body>{children}</body>
+    <html lang="en-IE" className={`${nationalPark.variable} ${literata.variable}`}>
+      <body className="overflow-x-clip">
+        <div className="fixed inset-0 -z-20">
+          <Forest />
+        </div>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <BurnLayer />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: "var(--color-moss)",
+              color: "var(--color-cream)",
+              border: "1px solid var(--color-line)",
+              borderRadius: "var(--radius-control)",
+              fontFamily: "var(--font-sign)",
+              fontSize: 15,
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }
