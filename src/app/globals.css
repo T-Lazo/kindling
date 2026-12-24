@@ -1,1 +1,130 @@
 @import "tailwindcss";
+
+/*
+ * Kindling design tokens.
+ * Night pines for every surface, so the fire is the only bright thing on screen.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Surfaces, darkest to lightest. */
+  --color-night: #0c1413;
+  --color-pine: #131d1b;
+  --color-moss: #1b2725;
+  --color-fern: #283633;
+
+  /* Text: titles, body, captions. */
+  --color-cream: #f5ebdc;
+  --color-linen: #c4bcad;
+  --color-ash: #979286;
+
+  /* Ember is the one accent. Coal is the text that sits on it. */
+  --color-ember: #f4953f;
+  --color-ember-deep: #e27c28;
+  --color-coal: #1e1208;
+
+  /* Tomatometer: 60 and over is fresh. */
+  --color-fresh: #ea6550;
+  --color-rotten: #9bae55;
+
+  --color-line: rgb(245 235 220 / 0.1);
+  --color-line-strong: rgb(245 235 220 / 0.2);
+
+  --font-sign: var(--font-national-park), ui-sans-serif, system-ui, sans-serif;
+  --font-story: var(--font-literata), ui-serif, Georgia, serif;
+  --default-font-family: var(--font-sign);
+
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+
+  --shadow-lifted: 0 1px 2px rgb(4 8 7 / 0.5), 0 18px 40px -12px rgb(4 8 7 / 0.75);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-night);
+    scrollbar-color: var(--color-fern) transparent;
+  }
+
+  body {
+    color: var(--color-cream);
+    font-size: 15px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-coal);
+  }
+}
+
+@utility story {
+  font-family: var(--font-story);
+  font-size: 16px;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+
+@utility numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Things settle in once, from just below. */
+@utility settle-in {
+  animation: settle-in 420ms var(--ease-settle) both;
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Placeholder while films load: a low glow passing over, like firelight on a tent wall. */
+@utility waiting {
+  background: linear-gradient(100deg, var(--color-pine) 30%, var(--color-moss) 50%, var(--color-pine) 70%);
+  background-size: 300% 100%;
+  animation: waiting 1.8s ease-in-out infinite;
+}
+
+@keyframes waiting {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
