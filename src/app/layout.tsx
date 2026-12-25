@@ -20,6 +20,8 @@ const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "Kindling: find a film you both want to watch", template: "%s | Kindling" },
   description: "Swipe through films streaming in Ireland, toss the duds on the campfire and see what you both kept.",
+  // IMDb's scores are for personal use, so this stays between the people who have the link.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#0c1413" };
