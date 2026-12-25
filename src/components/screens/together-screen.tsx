@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Link2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { packCamp, unpackCamp, type Camp } from "@/lib/camp";
 import { NETFLIX, writeFilters, type Filters } from "@/lib/catalogue";
@@ -80,6 +80,9 @@ function Round({ camp }: { camp: Camp | null }) {
   const [votes, setVotes] = useState<Votes>([camp?.kept ?? [], []]);
   const [turn, setTurn] = useState(0);
   const [busy, setBusy] = useState(false);
+
+  // Otherwise a phone scrolled down while swiping opens the reveal below its headline.
+  useEffect(() => window.scrollTo(0, 0), [stage]);
 
   const who = stage === "second" ? 1 : 0;
   const called: [string, string] = [names[0].trim() || "You", names[1].trim() || "Them"];
