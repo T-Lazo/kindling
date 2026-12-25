@@ -12,10 +12,10 @@ const MIN_VOTES = 100;
 type ImdbScore = { rating: number; votes: number };
 
 /** Packs a score into one number, because the map holds a few hundred thousand of them. */
-const pack = (rating: number, votes: number) => votes * 100 + Math.round(rating * 10);
+const pack = (tenths: number, votes: number) => votes * 128 + tenths;
 const unpack = (packed: number): ImdbScore => ({
-  rating: (packed % 100) / 10,
-  votes: Math.floor(packed / 100),
+  rating: (packed % 128) / 10,
+  votes: Math.floor(packed / 128),
 });
 
 async function readDataset(): Promise<Buffer> {
@@ -39,16 +39,35 @@ async function readDataset(): Promise<Buffer> {
   return data;
 }
 
+const TAB = 9;
+const NEWLINE = 10;
+const ZERO = 48;
+
+/**
+ * Reads the file byte by byte, because splitting it into strings is slow and on a fresh server
+ * somebody is waiting for this. Each line is tt<id>, rating and votes, with tabs between them.
+ * Digits build up a number and everything else is skipped, so a rating of 8.8 comes out as 88.
+ */
 async function loadImdb(): Promise<Map<number, number>> {
-  const text = (await promisify(gunzip)(await readDataset())).toString("latin1");
+  const data = await promisify(gunzip)(await readDataset());
   const scores = new Map<number, number>();
-  let start = text.indexOf("\n") + 1;
-  while (start < text.length) {
-    let end = text.indexOf("\n", start);
-    if (end === -1) end = text.length;
-    const [id, rating, votes] = text.slice(start, end).split("\t");
-    if (Number(votes) >= MIN_VOTES) scores.set(Number(id.slice(2)), pack(Number(rating), Number(votes)));
-    start = end + 1;
+  let id = 0;
+  let tenths = 0;
+  let number = 0;
+  let onRating = false;
+  for (let at = data.indexOf(NEWLINE) + 1; at < data.length; at++) {
+    const byte = data[at];
+    if (byte >= ZERO && byte < ZERO + 10) {
+      number = number * 10 + byte - ZERO;
+    } else if (byte === TAB) {
+      if (onRating) tenths = number;
+      else id = number;
+      onRating = !onRating;
+      number = 0;
+    } else if (byte === NEWLINE) {
+      if (number >= MIN_VOTES) scores.set(id, pack(tenths, number));
+      number = 0;
+    }
   }
   return scores;
 }
