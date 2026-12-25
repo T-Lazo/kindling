@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
+import { unstable_cache } from "next/cache";
 
 const DATASET = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -86,40 +87,57 @@ export async function imdbScore(imdbId: string | null): Promise<ImdbScore | null
   return packed === undefined ? null : unpack(packed);
 }
 
+type Tomato = { score: number; asOf: string | null };
 type Binding = Record<string, { value: string } | undefined>;
 
-/**
- * Tomatometer scores for a batch of IMDb ids, read from Wikidata.
- * Rotten Tomatoes has no public API. These can lag the site, so each score carries its date.
- */
-export async function tomatometers(imdbIds: string[]): Promise<Map<string, { score: number; asOf: string | null }>> {
-  const found = new Map<string, { score: number; asOf: string | null }>();
-  const ids = [...new Set(imdbIds)].filter((id) => /^tt\d+$/.test(id)).sort();
-  if (!ids.length) return found;
+async function askWikidata(ids: string[]): Promise<Map<string, Tomato>> {
   const query = `SELECT ?imdb ?score ?when WHERE {
     VALUES ?imdb { ${ids.map((id) => `"${id}"`).join(" ")} }
     ?film wdt:P345 ?imdb; p:P444 ?review.
     ?review ps:P444 ?score; pq:P447 wd:Q105584; pq:P459 wd:Q108403393.
     OPTIONAL { ?review pq:P585 ?when }
   }`;
-  try {
-    const response = await fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`, {
+  const ask = (patience: number) =>
+    fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`, {
       headers: { Accept: "application/sparql-results+json", "User-Agent": "film-picker/1.0" },
-      next: { revalidate: 60 * 60 * 24 * 3 },
-      signal: AbortSignal.timeout(4000),
+      cache: "no-store",
+      signal: AbortSignal.timeout(patience),
     });
-    if (!response.ok) return found;
-    const data = (await response.json()) as { results: { bindings: Binding[] } };
-    for (const row of data.results.bindings) {
-      const score = Number.parseInt(row.score?.value ?? "", 10);
-      const imdb = row.imdb?.value;
-      if (!imdb || !(score >= 0 && score <= 100)) continue;
-      const asOf = row.when?.value.slice(0, 10) ?? null;
-      const known = found.get(imdb);
-      if (!known || (asOf ?? "") > (known.asOf ?? "")) found.set(imdb, { score, asOf });
-    }
-  } catch {
-    // Scores are a bonus. A slow lookup must never hold up the films.
+  // Most answers take half a second, but some hang. Asking again beats waiting for them.
+  const response = await ask(1500).catch(() => ask(3000));
+  if (!response.ok) throw new Error(`Wikidata returned ${response.status}`);
+  const data = (await response.json()) as { results: { bindings: Binding[] } };
+  const found = new Map<string, Tomato>();
+  for (const row of data.results.bindings) {
+    const score = Number.parseInt(row.score?.value ?? "", 10);
+    const imdb = row.imdb?.value;
+    if (!imdb || !(score >= 0 && score <= 100)) continue;
+    const asOf = row.when?.value.slice(0, 10) ?? null;
+    const known = found.get(imdb);
+    if (!known || (asOf ?? "") > (known.asOf ?? "")) found.set(imdb, { score, asOf });
   }
+  return found;
+}
+
+/**
+ * Tomatometer scores for a batch of IMDb ids. Rotten Tomatoes has no public API, so they come from
+ * Wikidata. They can lag the site, so each score carries its date.
+ * Each film is saved on its own, so a film page opened from a list already has its score.
+ */
+export async function tomatometers(imdbIds: string[]): Promise<Map<string, Tomato>> {
+  const ids = [...new Set(imdbIds)].filter((id) => /^tt\d+$/.test(id));
+  const found = new Map<string, Tomato>();
+  let answers: Promise<Map<string, Tomato>> | undefined;
+  const lookUp = async (id: string) => {
+    const saved = unstable_cache(
+      async () => (await (answers ??= askWikidata(ids))).get(id) ?? null,
+      ["tomatometer", id],
+      { revalidate: 60 * 60 * 24 * 3 },
+    );
+    const tomato = await saved();
+    if (tomato) found.set(id, tomato);
+  };
+  // Scores are a bonus, so a failed lookup leaves them out instead of taking the films down with it.
+  await Promise.allSettled(ids.map(lookUp));
   return found;
 }
