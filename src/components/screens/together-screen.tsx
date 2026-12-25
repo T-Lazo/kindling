@@ -82,7 +82,10 @@ function Round({ camp }: { camp: Camp | null }) {
   const [busy, setBusy] = useState(false);
 
   // Otherwise a phone scrolled down while swiping opens the reveal below its headline.
-  useEffect(() => window.scrollTo(0, 0), [stage]);
+  // The braces matter: scrollTo returns a promise in newer browsers, and React would call it as a cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [stage]);
 
   const who = stage === "second" ? 1 : 0;
   const called: [string, string] = [names[0].trim() || "You", names[1].trim() || "Them"];
