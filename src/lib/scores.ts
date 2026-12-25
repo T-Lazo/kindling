@@ -8,6 +8,8 @@ import { unstable_cache } from "next/cache";
 
 const DATASET = "https://datasets.imdbws.com/title.ratings.tsv.gz";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
+/** Next counts in seconds. */
+const DAY = 24 * 60 * 60;
 const MIN_VOTES = 100;
 
 type ImdbScore = { rating: number; votes: number };
@@ -76,15 +78,28 @@ async function loadImdb(): Promise<Map<number, number>> {
 // Kept on globalThis so a hot reload does not parse the file again.
 const store = globalThis as typeof globalThis & { imdbScores?: Promise<Map<number, number>> };
 
-export async function imdbScore(imdbId: string | null): Promise<ImdbScore | null> {
-  if (!imdbId) return null;
+function allImdbScores(): Promise<Map<number, number>> {
   store.imdbScores ??= loadImdb().catch((error) => {
     console.error("IMDb scores unavailable:", error);
     store.imdbScores = undefined;
-    return new Map();
+    throw error;
   });
-  const packed = (await store.imdbScores).get(Number(imdbId.slice(2)));
-  return packed === undefined ? null : unpack(packed);
+  return store.imdbScores;
+}
+
+/** Each film is saved on its own, because loading the whole file takes a fresh server a second or two. */
+export async function imdbScore(imdbId: string | null): Promise<ImdbScore | null> {
+  if (!imdbId) return null;
+  const saved = unstable_cache(
+    async () => {
+      const packed = (await allImdbScores()).get(Number(imdbId.slice(2)));
+      return packed === undefined ? null : unpack(packed);
+    },
+    ["imdb", imdbId],
+    { revalidate: DAY },
+  );
+  // Scores are a bonus, so a failed load leaves them out instead of taking the film down with it.
+  return saved().catch(() => null);
 }
 
 type Tomato = { score: number; asOf: string | null };
@@ -132,7 +147,7 @@ export async function tomatometers(imdbIds: string[]): Promise<Map<string, Tomat
     const saved = unstable_cache(
       async () => (await (answers ??= askWikidata(ids))).get(id) ?? null,
       ["tomatometer", id],
-      { revalidate: 60 * 60 * 24 * 3 },
+      { revalidate: 3 * DAY },
     );
     const tomato = await saved();
     if (tomato) found.set(id, tomato);
