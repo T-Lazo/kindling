@@ -28,7 +28,8 @@ export function Poster({
       height={750}
       // The fire reads the poster's pixels, which needs a cross-origin copy in the cache.
       crossOrigin="anonymous"
-      className={cn("aspect-2/3 w-full rounded-card bg-moss object-cover", className)}
+      // Firefox writes the alt text across the card until the picture arrives.
+      className={cn("aspect-2/3 w-full rounded-card bg-moss object-cover text-transparent", className)}
       {...props}
     />
   );
