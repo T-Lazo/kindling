@@ -33,6 +33,8 @@ To use it on your phones without hosting it, run `npm run build && npm start` an
 
 Kindling runs on [Vercel](https://vercel.com/new) as it is. Import the repo, add `TMDB_KEY` as an environment variable and deploy. After that, every merge to `main` goes live by itself.
 
+Share <https://kindling-plum.vercel.app>, the address under Domains in the Vercel project. Vercel also serves the site from longer addresses, such as `kindling-tazo-web.vercel.app`, and those ask for a Vercel login. The live site moves you from them to the public one, so links you copy from it open for anyone. Pull request previews stay locked, so don't share links from those.
+
 `vercel.json` runs it in Dublin. Search engines are asked not to list the site, because the IMDb scores are for personal use.
 
 ## Where the numbers come from
