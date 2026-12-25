@@ -20,6 +20,8 @@ import { NightFilters } from "./night-filters";
 import { FilmStory } from "./swipe-screen";
 
 const SIZES = [8, 12, 20];
+/** For anyone who skips the name boxes, so every line still reads well on both phones. */
+const STAND_INS = ["Ember", "Ash"];
 
 type Stage = "setup" | "invited" | "first" | "handover" | "second" | "reveal";
 type Votes = [number[], number[]];
@@ -55,12 +57,23 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function NameField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function NameField({
+  label,
+  standIn,
+  value,
+  onChange,
+}: {
+  label: string;
+  standIn: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   return (
     <label className="block flex-1">
       <span className="text-[14px] text-linen">{label}</span>
       <input
         value={value}
+        placeholder={standIn}
         onChange={(event) => onChange(event.target.value)}
         maxLength={24}
         autoComplete="off"
@@ -88,7 +101,7 @@ function Round({ camp }: { camp: Camp | null }) {
   }, [stage]);
 
   const who = stage === "second" ? 1 : 0;
-  const called: [string, string] = [names[0].trim() || "You", names[1].trim() || "Them"];
+  const called: [string, string] = [names[0].trim() || STAND_INS[0], names[1].trim() || STAND_INS[1]];
   const matches = films.filter((f) => votes[0].includes(f.id) && votes[1].includes(f.id));
 
   async function light() {
@@ -147,7 +160,7 @@ function Round({ camp }: { camp: Camp | null }) {
     const url = `${location.origin}/together#camp=${packed}`;
     try {
       await navigator.clipboard.writeText(url);
-      toast(`Link copied. Send it to ${called[1] === "Them" ? "them" : called[1]}`);
+      toast(`Link copied. Send it to ${called[1]}`);
     } catch {
       window.prompt("Copy this link", url);
     }
@@ -273,8 +286,8 @@ function Round({ camp }: { camp: Camp | null }) {
                 }}
               >
                 <div className="flex gap-3">
-                  <NameField label="First up" value={names[0]} onChange={(name) => setNames([name, names[1]])} />
-                  <NameField label="Then" value={names[1]} onChange={(name) => setNames([names[0], name])} />
+                  <NameField label="First up" standIn={STAND_INS[0]} value={names[0]} onChange={(name) => setNames([name, names[1]])} />
+                  <NameField label="Then" standIn={STAND_INS[1]} value={names[1]} onChange={(name) => setNames([names[0], name])} />
                 </div>
                 <NightFilters filters={filters} onChange={setFilters} compact />
                 <fieldset className="flex items-center justify-between">
@@ -300,7 +313,7 @@ function Round({ camp }: { camp: Camp | null }) {
             </Panel>
           )}
           {stage === "handover" && (
-            <Panel title={`Pass it to ${called[1] === "Them" ? "the other one" : called[1]}`}>
+            <Panel title={`Pass it to ${called[1]}`}>
               <p className="mt-2 text-linen">
                 {called[0]} kept {votes[0].length} of {films.length}. Which ones stays a secret until you have both swiped.
               </p>
@@ -312,7 +325,7 @@ function Round({ camp }: { camp: Camp | null }) {
                     setStage("second");
                   }}
                 >
-                  {called[1] === "Them" ? "Start the second round" : `I'm ${called[1]}`}
+                  I&rsquo;m {called[1]}
                 </Button>
                 <Button onClick={share}>
                   <Link2 size={18} strokeWidth={1.5} /> Send a link instead
