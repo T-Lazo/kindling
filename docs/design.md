@@ -58,4 +58,4 @@ With reduced motion on, the fire is a still picture, posters disappear instead o
 
 ## Words
 
-Plain and short, with the campfire kept to a few places: "Toss", "Light the fire", "Let the fire pick". Say where a film can be watched before anything else. If it isn't on Netflix in Ireland, say so.
+Plain and short, with the campfire kept to a few places: "Toss", "Light the fire", "Let the fire pick", and Ember and Ash as names for anyone who leaves theirs blank. Say where a film can be watched before anything else. If it isn't on Netflix in Ireland, say so.
