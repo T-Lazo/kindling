@@ -40,7 +40,7 @@ Kindling runs on [Vercel](https://vercel.com/new) as it is. Import the repo, add
 | What | Source | Worth knowing |
 | --- | --- | --- |
 | Films, trailers and Irish availability | [TMDB](https://www.themoviedb.org), with streaming data from [JustWatch](https://www.justwatch.com/ie) | Can be a day or two behind the services. Browse and Swipe leave out films with very few ratings |
-| IMDb scores | [IMDb's ratings file](https://developer.imdb.com/non-commercial-datasets/) | Personal, non-commercial use only. Saved in `.cache/` and refreshed weekly, or downloaded by each new server when hosted |
+| IMDb scores | [IMDb's ratings file](https://developer.imdb.com/non-commercial-datasets/) | Personal, non-commercial use only. Each film's score is saved for a day. The full file stays in `.cache/` for a week, except on Vercel, where a new server downloads it when it meets a new film |
 | Rotten Tomatoes scores | [Wikidata](https://www.wikidata.org) | Rotten Tomatoes has no free API, so scores can be out of date and some new films have none. Film pages show the date |
 
 `scripts/check_tmdb.py` compares the Irish and US Netflix lists and prints titles to look up by hand.
