@@ -42,5 +42,4 @@ export type FilmDetails = Film & {
   directors: string[];
   rentFrom: Service[];
   watchLink: string | null;
-  similar: Film[];
 };

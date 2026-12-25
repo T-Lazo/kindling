@@ -82,10 +82,10 @@ function certificate(raw: RawFilm): string | null {
 }
 
 async function toFilms(raws: RawFilm[]): Promise<Film[]> {
-  const rt = await tomatometers(raws.flatMap((r) => (r.imdb_id ? [r.imdb_id] : [])));
+  const tomatoes = tomatometers(raws.flatMap((r) => (r.imdb_id ? [r.imdb_id] : [])));
   return Promise.all(
     raws.map(async (raw) => {
-      const imdb = await imdbScore(raw.imdb_id);
+      const [imdb, rt] = await Promise.all([imdbScore(raw.imdb_id), tomatoes]);
       const tomato = raw.imdb_id ? rt.get(raw.imdb_id) : undefined;
       return {
         id: raw.id,
@@ -228,22 +228,22 @@ function pickTrailer(videos: RawVideos | undefined): string | null {
 
 export const trailerFor = async (id: number) => pickTrailer(await tmdb<RawVideos>(`/movie/${id}/videos`));
 
+const rawDetails = (id: number) =>
+  tmdb<RawFilm>(
+    `/movie/${id}`,
+    { append_to_response: `${EXTRAS},credits,videos,recommendations`, language: "en-IE" },
+    HOUR * 24,
+  );
+
 export async function filmDetails(id: number): Promise<FilmDetails | null> {
   let raw: RawFilm;
   try {
-    raw = await tmdb<RawFilm>(
-      `/movie/${id}`,
-      { append_to_response: `${EXTRAS},credits,videos,recommendations`, language: "en-IE" },
-      HOUR * 24,
-    );
+    raw = await rawDetails(id);
   } catch (error) {
     if (error instanceof Error && error.message.includes(" 404 ")) return null;
     throw error;
   }
-  const [[film], similar] = await Promise.all([
-    toFilms([raw]),
-    enrich((raw.recommendations?.results ?? []).slice(0, 18)),
-  ]);
+  const [film] = await toFilms([raw]);
   const irish = raw["watch/providers"]?.results[REGION];
   return {
     ...film,
@@ -255,7 +255,13 @@ export async function filmDetails(id: number): Promise<FilmDetails | null> {
     directors: (raw.credits?.crew ?? []).filter((c) => c.job === "Director").map((c) => c.name),
     rentFrom: mergeServices(irish?.rent),
     watchLink: irish?.link ?? null,
-    // Things they can actually play go first.
-    similar: similar.sort((a, b) => Number(b.services.length > 0) - Number(a.services.length > 0)).slice(0, 12),
   };
+}
+
+/** Kept apart from the details, because looking up eighteen more films takes longer than the film itself. */
+export async function similarFilms(id: number): Promise<Film[]> {
+  const { recommendations } = await rawDetails(id);
+  const films = await enrich((recommendations?.results ?? []).slice(0, 18));
+  // Things they can actually play go first.
+  return films.sort((a, b) => Number(b.services.length > 0) - Number(a.services.length > 0)).slice(0, 12);
 }
