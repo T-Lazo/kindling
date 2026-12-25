@@ -27,14 +27,20 @@ npm run dev
 
 Open <http://localhost:3000>. The first visit takes a few seconds longer while the IMDb scores download.
 
-To use it on your phones, run `npm run build && npm start` and open `http://<your computer's IP address>:3000` on the same wifi. Links made in Together only work for someone who can reach that address.
+To use it on your phones without hosting it, run `npm run build && npm start` and open `http://<your computer's IP address>:3000` on the same wifi. Links made in Together only work for someone who can reach that address.
+
+## Host it
+
+Kindling runs on [Vercel](https://vercel.com/new) as it is. Import the repo, add `TMDB_KEY` as an environment variable and deploy. After that, every merge to `main` goes live by itself.
+
+`vercel.json` runs it in Dublin. Search engines are asked not to list the site, because the IMDb scores are for personal use.
 
 ## Where the numbers come from
 
 | What | Source | Worth knowing |
 | --- | --- | --- |
 | Films, trailers and Irish availability | [TMDB](https://www.themoviedb.org), with streaming data from [JustWatch](https://www.justwatch.com/ie) | Can be a day or two behind the services. Browse and Swipe leave out films with very few ratings |
-| IMDb scores | [IMDb's ratings file](https://developer.imdb.com/non-commercial-datasets/) | Personal, non-commercial use only. Saved in `.cache/`, refreshed weekly |
+| IMDb scores | [IMDb's ratings file](https://developer.imdb.com/non-commercial-datasets/) | Personal, non-commercial use only. Saved in `.cache/` and refreshed weekly, or downloaded by each new server when hosted |
 | Rotten Tomatoes scores | [Wikidata](https://www.wikidata.org) | Rotten Tomatoes has no free API, so scores can be out of date and some new films have none. Film pages show the date |
 
 `scripts/check_tmdb.py` compares the Irish and US Netflix lists and prints titles to look up by hand.
