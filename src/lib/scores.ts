@@ -112,18 +112,22 @@ async function askWikidata(ids: string[]): Promise<Map<string, Tomato>> {
     ?review ps:P444 ?score; pq:P447 wd:Q105584; pq:P459 wd:Q108403393.
     OPTIONAL { ?review pq:P585 ?when }
   }`;
-  const ask = (patience: number) =>
-    fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`, {
+  const ask = async (patience: number): Promise<Binding[]> => {
+    const response = await fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`, {
       headers: { Accept: "application/sparql-results+json", "User-Agent": "film-picker/1.0" },
       cache: "no-store",
       signal: AbortSignal.timeout(patience),
     });
-  // Most answers take half a second, but some hang. Asking again beats waiting for them.
-  const response = await ask(1500).catch(() => ask(3000));
-  if (!response.ok) throw new Error(`Wikidata returned ${response.status}`);
-  const data = (await response.json()) as { results: { bindings: Binding[] } };
+    if (!response.ok) throw new Error(`Wikidata returned ${response.status}`);
+    return ((await response.json()) as { results: { bindings: Binding[] } }).results.bindings;
+  };
+  // Most answers take half a second, but some hang or fail. Asking again beats losing the scores.
+  const rows = await ask(1500).catch((error) => {
+    console.warn("Asking Wikidata again:", String(error));
+    return ask(3000);
+  });
   const found = new Map<string, Tomato>();
-  for (const row of data.results.bindings) {
+  for (const row of rows) {
     const score = Number.parseInt(row.score?.value ?? "", 10);
     const imdb = row.imdb?.value;
     if (!imdb || !(score >= 0 && score <= 100)) continue;
