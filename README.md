@@ -54,3 +54,7 @@ Next.js, React and TypeScript, with Tailwind CSS, Base UI, Motion, Lucide and So
 The colours, type and motion rules are in [docs/design.md](docs/design.md).
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). That doesn't cover the film posters, film data or scores, which belong to the sources above and have their own terms.
