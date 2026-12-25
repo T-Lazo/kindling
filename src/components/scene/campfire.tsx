@@ -76,6 +76,8 @@ export function Campfire({ kept = 0, className }: { kept?: number; className?: s
   useEffect(() => {
     const canvas = flame.current!;
     const embers = sky.current!;
+    // Held here because React clears the ref before the last frame has been cancelled.
+    const glow = light.current!;
     const pixels = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = canvas.clientWidth * pixels;
     canvas.height = canvas.clientHeight * pixels;
@@ -114,7 +116,7 @@ export function Campfire({ kept = 0, className }: { kept?: number; className?: s
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       const flicker = Math.sin(seconds * 7.3) * 0.03 + Math.sin(seconds * 12.7) * 0.025;
-      light.current!.style.opacity = String(Math.min(1, 0.5 + power * 0.4 + flicker));
+      glow.style.opacity = String(Math.min(1, 0.5 + power * 0.4 + flicker));
     };
 
     const tick = (now: number) => {
