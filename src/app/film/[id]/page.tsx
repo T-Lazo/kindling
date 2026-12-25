@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { FilmCard } from "@/components/film/film-card";
 import { FilmFacts } from "@/components/film/film-facts";
 import { KeepButton } from "@/components/film/keep-button";
@@ -13,7 +13,7 @@ import { Dusk } from "@/components/scene/dusk";
 import { buttonStyle } from "@/components/ui/button";
 import { NETFLIX } from "@/lib/catalogue";
 import { image } from "@/lib/format";
-import { filmDetails } from "@/lib/tmdb";
+import { filmDetails, similarFilms } from "@/lib/tmdb";
 import type { Film, Service } from "@/lib/types";
 
 const load = cache(async (id: string) => (/^\d{1,9}$/.test(id) ? filmDetails(Number(id)) : null));
@@ -46,10 +46,25 @@ function verdict(services: Service[]): string {
   return "Not on a subscription service in Ireland";
 }
 
+async function Similar({ id }: { id: number }) {
+  const films = await similarFilms(id);
+  if (!films.length) return null;
+  return (
+    <section className="mt-20">
+      <h2 className="text-[24px] leading-8 font-medium">If you like the look of this</h2>
+      <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        {films.map((f) => (
+          <FilmCard key={f.id} film={f} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default async function FilmPage({ params }: PageProps<"/film/[id]">) {
   const details = await load((await params).id);
   if (!details) notFound();
-  const { cast, directors, rentFrom, similar, tagline, trailer, watchLink, ...film } = details;
+  const { cast, directors, rentFrom, tagline, trailer, watchLink, ...film } = details;
   return (
     <>
       <Dusk />
@@ -126,16 +141,9 @@ export default async function FilmPage({ params }: PageProps<"/film/[id]">) {
           </section>
         )}
 
-        {similar.length > 0 && (
-          <section className="mt-20">
-            <h2 className="text-[24px] leading-8 font-medium">If you like the look of this</h2>
-            <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {similar.map((f) => (
-                <FilmCard key={f.id} film={f} />
-              ))}
-            </div>
-          </section>
-        )}
+        <Suspense>
+          <Similar id={film.id} />
+        </Suspense>
       </div>
     </>
   );
