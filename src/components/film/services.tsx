@@ -13,7 +13,7 @@ export function ServiceLogo({ service, size = 22 }: { service: Service; size?: n
       width={size}
       height={size}
       loading="lazy"
-      className="rounded-tag"
+      className="rounded-tag text-transparent"
       style={{ width: size, height: size }}
     />
   );
